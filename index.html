@@ -266,7 +266,7 @@ dialog .acts{display:flex;align-items:center;gap:10px;margin-top:10px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 // ==CORE==
-const APP_VERSION='3.14';
+const APP_VERSION='3.15';
 const MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const MSHORT=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const mlow=i=>MONTHS[i].toLowerCase();
@@ -1085,6 +1085,13 @@ function srcTile(cuenta){
     const ds=s.gastos.map(g=>parseDate(g.rawDate)).filter(Boolean).sort((a,b)=>isoNum(a)-isoNum(b));
     const rango=ds.length?`${pad2(ds[0].d)}/${pad2(ds[0].m)} a ${pad2(ds[ds.length-1].d)}/${pad2(ds[ds.length-1].m)}`:'sin fechas';
     return `<div class="src"><span class="nm">${esc(cuName(cuenta))}</span><span class="ok">${icon('check','s')}Cargado</span><span class="fs">${esc(s.file)} · ${s.gastos.length} gastos · ${rango}</span>${s.note?`<span class="fs">${esc(s.note)}</span>`:''}<label class="btn alt sm">${inp}Cambiar archivo</label></div>`;
+  }
+  const ym=S.wiz.ym, gs=S.db.movs.filter(m=>m.cu===cuenta&&String(m.f||'').startsWith(ym)), is=S.db.ingMov.filter(m=>m.cu===cuenta&&String(m.f||'').startsWith(ym));
+  if(gs.length+is.length){
+    const fs=[...gs,...is].map(m=>String(m.f)).sort(), dm=x=>x.slice(8,10)+'/'+x.slice(5,7);
+    const pl=(n,a,b)=>n===1?'1 '+a:n+' '+b, que=[gs.length?pl(gs.length,'gasto','gastos'):'',is.length?pl(is.length,'ingreso','ingresos'):''].filter(Boolean).join(' y ');
+    const rango=fs[0]===fs[fs.length-1]?`el ${dm(fs[0])}`:`del ${dm(fs[0])} al ${dm(fs[fs.length-1])}`;
+    return `<div class="src"><span class="nm">${esc(cuName(cuenta))}</span><span class="ok">${icon('check','s')}Ya guardado</span><span class="fs">${que}, ${rango}</span>${msg?`<span class="fs warn">${esc(msg)}</span>`:''}<label class="btn alt sm">${inp}${icon('up','s')}Volver a subir</label></div>`;
   }
   return `<div class="src"><span class="nm">${esc(cuName(cuenta))}</span><span class="fs">Sin extracto todavía</span><span class="fs">Excel o CSV</span>${msg?`<span class="fs warn">${esc(msg)}</span>`:''}<label class="btn alt sm">${inp}${icon('up','s')}Subir extracto</label></div>`;
 }
